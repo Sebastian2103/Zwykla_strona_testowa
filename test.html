@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>VAULT CRACKER: HARDCORE</title>
+    <style>
+        :root { --primary: #0ff; --danger: #f00; --bg: #050a10; --dim: #003333; }
+        body {
+            background-color: var(--bg); color: var(--primary);
+            font-family: 'Courier New', monospace; /* Bardziej hakerska czcionka */
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; height: 100vh; margin: 0;
+            overflow: hidden; select-user: none;
+        }
+        h2 { text-transform: uppercase; letter-spacing: 2px; font-size: 1.1rem; border-bottom: 1px solid var(--primary); padding-bottom: 5px;}
+        
+        .stage { display: none; width: 90%; max-width: 400px; text-align: center; }
+        .active { display: block; }
+        .box { 
+            border: 2px solid var(--primary); padding: 20px; border-radius: 4px; 
+            background: rgba(0, 20, 20, 0.8); 
+            box-shadow: 0 0 20px rgba(0,255,255,0.1); 
+            position: relative;
+        }
+        
+        /* ETAP 1: Binarny */
+        .switches { display: flex; justify-content: center; gap: 8px; margin: 20px 0; }
+        .bit-btn { 
+            width: 45px; height: 60px; background: #000; border: 1px solid var(--dim); 
+            color: var(--dim); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-weight: bold; transition: 0.1s;
+        }
+        .bit-btn.on { background: var(--primary); color: #000; box-shadow: 0 0 10px var(--primary); border-color: #fff;}
+        .timer-bar { height: 4px; background: var(--danger); width: 100%; transition: width 1s linear; margin-bottom: 10px;}
+
+        /* ETAP 2: Timing */
+        .bar-container { width: 100%; height: 50px; background: #111; position: relative; border: 1px solid #333; overflow: hidden; margin: 20px 0;}
+        .target-zone { 
+            position: absolute; top: 0; bottom: 0; background: rgba(0,255,0,0.2); 
+            border-left: 2px solid #0f0; border-right: 2px solid #0f0;
+            opacity: 0; /* Ukryte domyślnie! */
+            transition: opacity 0.1s;
+        }
+        .moving-cursor {
+            position: absolute; top: 0; bottom: 0; width: 2px; background: #fff;
+            left: 0%; box-shadow: 0 0 15px white; z-index: 10;
+        }
+        
+        /* ETAP 3: Slider */
+        input[type=range] { width: 100%; accent-color: var(--primary); margin: 30px 0; }
+        .safe-dial { 
+            width: 120px; height: 120px; border: 6px solid #222; border-radius: 50%; 
+            margin: 0 auto; display: flex; align-items: center; justify-content: center; 
+            font-size: 2rem; color: #333; background: #000; position: relative;
+        }
+        /* Kropki postępu w sejfie */
+        .tumblers { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .dot { width: 15px; height: 15px; border-radius: 50%; background: #333; border: 1px solid #555; }
+        .dot.solved { background: #0f0; box-shadow: 0 0 10px #0f0; }
+
+        /* UI */
+        button.action-btn {
+            background: #000; border: 1px solid var(--primary); color: var(--primary);
+            padding: 15px; font-family: inherit; font-size: 1.2rem; font-weight: bold; 
+            cursor: pointer; width: 100%; letter-spacing: 2px;
+        }
+        button.action-btn:active { background: var(--primary); color: #000; }
+        
+        .error-msg { color: var(--danger); min-height: 1.2em; font-weight: bold; text-shadow: 0 0 5px var(--danger); }
+        .glitch { animation: shake 0.5s; }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } 100% { transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="intro" class="stage active">
+        <h1 style="border:none;">FIREWALL v9.0</h1>
+        <div class="box">
+            <p style="color: var(--danger)">OSTRZEŻENIE: Wykryto zaawansowane szyfrowanie.</p>
+            <p>Poziom trudności: HARDCORE</p>
+        </div>
+        <br>
+        <button class="action-btn" onclick="nextStage('intro', 'stage1')">INICJUJ ATAK</button>
+    </div>
+
+    <div id="stage1" class="stage">
+        <h2>POZIOM 1: PRZEŁADOWANIE</h2>
+        <p>Ustaw sumę bitów zanim system zresetuje.</p>
+        <div class="timer-bar" id="binaryTimer"></div>
+        
+        <div class="box">
+            <p>CEL: <span id="targetSum" style="font-size: 1.5rem; color: #fff; font-weight: bold;">--</span></p>
+            <div class="switches">
+                <div class="bit-btn" onclick="toggleBit(this, 16)">16</div>
+                <div class="bit-btn" onclick="toggleBit(this, 8)">8</div>
+                <div class="bit-btn" onclick="toggleBit(this, 4)">4</div>
+                <div class="bit-btn" onclick="toggleBit(this, 2)">2</div>
+                <div class="bit-btn" onclick="toggleBit(this, 1)">1</div>
+            </div>
+            <p style="margin: 0; color: #aaa;">AKTUALNIE: <span id="currentSum" style="color: var(--primary)">0</span></p>
+        </div>
+    </div>
+
+    <div id="stage2" class="stage">
+        <h2>POZIOM 2: WIDMO</h2>
+        <p>Cel jest zakłócony. Wyczuj moment.</p>
+        
+        <div class="box">
+            <div class="bar-container">
+                <div class="target-zone" id="targetZone"></div>
+                <div class="moving-cursor" id="cursor"></div>
+            </div>
+            <button class="action-btn" onmousedown="stopCursor()" ontouchstart="stopCursor()">ZATRZYMAJ</button>
+        </div>
+        <p id="msg2" class="error-msg"></p>
+    </div>
+
+    <div id="stage3" class="stage">
+        <h2>POZIOM 3: ZAPADKI</h2>
+        <p>Znajdź 3 punkty w odpowiedniej kolejności.</p>
+        
+        <div class="tumblers">
+            <div class="dot" id="dot0"></div>
+            <div class="dot" id="dot1"></div>
+            <div class="dot" id="dot2"></div>
+        </div>
+
+        <div class="box">
+            <div class="safe-dial" id="dialDisplay">0</div>
+            <input type="range" min="0" max="100" value="0" id="slider" oninput="checkSafe(this.value)">
+            <p style="font-size: 0.8rem; color: #777;">Delikatnie...</p>
+        </div>
+        <p id="safeMsg" class="error-msg"></p>
+    </div>
+
+    <div id="final" class="stage">
+        <h1 style="color: #0f0; border:none;">ACCESS GRANTED</h1>
+        <div class="box" style="border-color: #0f0;">
+            <p>SYSTEM ZŁAMANY.</p>
+            <p>Oto Twój kod do kłódki:</p>
+            <div style="font-size: 3rem; font-weight: bold; color: #fff; text-shadow: 0 0 20px #0f0;">
+                <span id="d1">3</span> - <span id="d2">7</span> - <span id="d3">5</span>
+            </div>
+        </div>
+        <p>Wesołych Świąt!</p>
+    </div>
+
+    <script>
+        // --- KONFIGURACJA NAGRODY ---
+        const REWARD_CODE = [3, 7, 5]; // Kod, który się wyświetli na końcu
+
+        // --- GLOBALNE ---
+        function nextStage(current, next) {
+            document.getElementById(current).classList.remove('active');
+            document.getElementById(next).classList.add('active');
+            if(next === 'stage1') initStage1();
+            if(next === 'stage2') initStage2();
+            if(next === 'stage3') initStage3();
+        }
+
+        // --- ETAP 1 LOGIKA (TIME ATTACK) ---
+        let stage1Timer;
+        let timeLeft = 100;
+        let targetSum = 0;
+        let currentBits = 0;
+
+        function initStage1() {
+            randomizeTarget();
+            stage1Timer = setInterval(() => {
+                timeLeft -= 1; // Szybkość paska
+                document.getElementById('binaryTimer').style.width = timeLeft + '%';
+                if(timeLeft <= 0) {
+                    // RESET
+                    flashRed('stage1');
+                    randomizeTarget();
+                }
+            }, 100); // Co 100ms
+        }
+
+        function randomizeTarget() {
+            timeLeft = 100;
+            currentBits = 0;
+            document.getElementById('currentSum').innerText = "0";
+            // Reset przycisków
+            document.querySelectorAll('.bit-btn').forEach(b => b.classList.remove('on'));
+            // Losuj liczbę od 5 do 31
+            targetSum = Math.floor(Math.random() * 26) + 5;
+            document.getElementById('targetSum').innerText = targetSum;
+        }
+
+        function toggleBit(el, val) {
+            if (el.classList.contains('on')) {
+                el.classList.remove('on');
+                currentBits -= val;
+            } else {
+                el.classList.add('on');
+                currentBits += val;
+            }
+            document.getElementById('currentSum').innerText = currentBits;
+            
+            if (currentBits === targetSum) {
+                clearInterval(stage1Timer);
+                // Sukces
+                setTimeout(() => nextStage('stage1', 'stage2'), 500);
+            } else if (currentBits > targetSum) {
+                // Za dużo - kara wizualna
+                document.getElementById('currentSum').style.color = 'red';
+            } else {
+                document.getElementById('currentSum').style.color = '#0ff';
+            }
+        }
+
+        function flashRed(id) {
+            let el = document.getElementById(id);
+            el.classList.add('glitch');
+            el.style.backgroundColor = 'rgba(255,0,0,0.1)';
+            setTimeout(() => {
+                el.classList.remove('glitch');
+                el.style.backgroundColor = 'transparent';
+            }, 300);
+            if(navigator.vibrate) navigator.vibrate(200);
+        }
+
+        // --- ETAP 2 LOGIKA (GHOST TARGET) ---
+        let cursorPos = 0;
+        let speed = 2.0; 
+        let direction = 1;
+        let s2Loop;
+        let s2Running = true;
+        let zoneStart = 0;
+        let zoneWidth = 12; // Wąska strefa
+
+        function initStage2() {
+            zoneStart = Math.floor(Math.random() * 60) + 20;
+            let zone = document.getElementById('targetZone');
+            zone.style.left = zoneStart + '%';
+            zone.style.width = zoneWidth + '%';
+
+            // Mruganie strefy (Ghost effect)
+            setInterval(() => {
+                zone.style.opacity = (Math.random() > 0.7) ? 0.8 : 0;
+            }, 200);
+
+            const cursor = document.getElementById('cursor');
+            s2Loop = setInterval(() => {
+                if(!s2Running) return;
+                cursorPos += (speed * direction);
+                if (cursorPos > 100 || cursorPos < 0) direction *= -1;
+                cursor.style.left = cursorPos + '%';
+            }, 16);
+        }
+
+        function stopCursor() {
+            if (!s2Running) return;
+            s2Running = false;
+            clearInterval(s2Loop);
+
+            if (cursorPos >= zoneStart && cursorPos <= (zoneStart + zoneWidth)) {
+                document.getElementById('msg2').style.color = '#0f0';
+                document.getElementById('msg2').innerText = "LOCK BYPASSED";
+                if(navigator.vibrate) navigator.vibrate(200);
+                setTimeout(() => nextStage('stage2', 'stage3'), 1000);
+            } else {
+                document.getElementById('msg2').innerText = "BŁĄD PARALAKSY. RESET PRĘDKOŚCI...";
+                speed += 0.5; // Kara: Zwiększ prędkość po błędzie!
+                flashRed('stage2');
+                setTimeout(() => {
+                    s2Running = true;
+                    initStage2(); // Nowa pozycja
+                    document.getElementById('msg2').innerText = "";
+                }, 1000);
+            }
+        }
+
+        // --- ETAP 3 LOGIKA (3-TUMBLER SAFE) ---
+        // Generujemy 3 losowe punkty do znalezienia
+        let safeSequence = [
+            Math.floor(Math.random() * 30) + 10,  // Np. 25
+            Math.floor(Math.random() * 30) + 50,  // Np. 60
+            Math.floor(Math.random() * 20) + 80   // Np. 90
+        ];
+        let currentTumbler = 0;
+        const TOLERANCE = 4; // Trudność
+
+        function initStage3() {
+            // Nic specjalnego do inicjacji
+        }
+
+        function checkSafe(val) {
+            let intVal = parseInt(val);
+            let dial = document.getElementById('dialDisplay');
+            dial.innerText = intVal;
+            
+            let target = safeSequence[currentTumbler];
+            let diff = Math.abs(intVal - target);
+
+            // Mechanika: Im bliżej, tym bardziej wibruje
+            if (diff === 0) {
+                // IDEALNIE
+                dial.style.color = '#0f0';
+                dial.style.borderColor = '#0f0';
+                unlockTumbler();
+            } 
+            else if (diff < TOLERANCE) {
+                // BLISKO
+                dial.style.color = '#fff';
+                dial.style.borderColor = 'orange';
+                if(navigator.vibrate) navigator.vibrate(20); // Krótkie bzzz
+            } 
+            else {
+                // DALEKO
+                dial.style.color = '#333';
+                dial.style.borderColor = '#333';
+            }
+        }
+
+        function unlockTumbler() {
+            // Zablokuj input na chwilę żeby nie przeskoczył
+            let slider = document.getElementById('slider');
+            slider.disabled = true;
+            
+            if(navigator.vibrate) navigator.vibrate([100, 50, 100]); // Triumf
+            
+            // Zapal diodę
+            document.getElementById('dot'+currentTumbler).classList.add('solved');
+            currentTumbler++;
+
+            document.getElementById('safeMsg').innerText = "ZAPADKA " + currentTumbler + "/3 ZWOLNIONA";
+
+            if(currentTumbler >= 3) {
+                // KONIEC GRY
+                setTimeout(() => nextStage('stage3', 'final'), 1500);
+            } else {
+                // Następna zapadka
+                setTimeout(() => {
+                    slider.disabled = false;
+                    document.getElementById('safeMsg').innerText = "";
+                    // Reset slidera na środek żeby musiał szukać
+                    slider.value = 50; 
+                    document.getElementById('dialDisplay').innerText = "50";
+                    document.getElementById('dialDisplay').style.borderColor = '#333';
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
