@@ -3,152 +3,222 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>VAULT CRACKER: HARDCORE</title>
+    <title>SYSTEM WSPOMNIEŃ v2.0</title>
     <style>
         :root { --primary: #0ff; --danger: #f00; --bg: #050a10; --dim: #003333; }
         body {
             background-color: var(--bg); color: var(--primary);
-            font-family: 'Courier New', monospace; /* Bardziej hakerska czcionka */
+            font-family: 'Courier New', monospace;
             display: flex; flex-direction: column; align-items: center;
             justify-content: center; height: 100vh; margin: 0;
             overflow: hidden; select-user: none;
         }
-        h2 { text-transform: uppercase; letter-spacing: 2px; font-size: 1.1rem; border-bottom: 1px solid var(--primary); padding-bottom: 5px;}
         
-        .stage { display: none; width: 90%; max-width: 400px; text-align: center; }
-        .active { display: block; }
+        /* Ogólne style */
+        .stage { display: none; width: 95%; max-width: 400px; text-align: center; height: 100vh; flex-direction: column; justify-content: center; }
+        .active { display: flex; }
         .box { 
-            border: 2px solid var(--primary); padding: 20px; border-radius: 4px; 
-            background: rgba(0, 20, 20, 0.8); 
+            border: 2px solid var(--primary); padding: 15px; border-radius: 4px; 
+            background: rgba(0, 20, 20, 0.95); 
             box-shadow: 0 0 20px rgba(0,255,255,0.1); 
-            position: relative;
+            position: relative; width: 100%; box-sizing: border-box;
+            display: flex; flex-direction: column; align-items: center;
         }
-        
-        /* ETAP 1: Binarny */
-        .switches { display: flex; justify-content: center; gap: 8px; margin: 20px 0; }
+
+        /* ETAP 1: Binary (Styl) */
+        .switches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 20px 0; width: 100%; }
         .bit-btn { 
-            width: 45px; height: 60px; background: #000; border: 1px solid var(--dim); 
-            color: var(--dim); display: flex; align-items: center; justify-content: center;
-            cursor: pointer; font-weight: bold; transition: 0.1s;
+            height: 50px; background: #000; border: 1px solid var(--dim); 
+            color: #aaa; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-weight: bold; transition: 0.1s; font-size: 14px;
         }
         .bit-btn.on { background: var(--primary); color: #000; box-shadow: 0 0 10px var(--primary); border-color: #fff;}
-        .timer-bar { height: 4px; background: var(--danger); width: 100%; transition: width 1s linear; margin-bottom: 10px;}
+        .timer-bar { height: 6px; background: var(--danger); width: 100%; transition: width 1s linear; margin-bottom: 10px; box-shadow: 0 0 10px red;}
 
-        /* ETAP 2: Timing */
-        .bar-container { width: 100%; height: 50px; background: #111; position: relative; border: 1px solid #333; overflow: hidden; margin: 20px 0;}
-        .target-zone { 
-            position: absolute; top: 0; bottom: 0; background: rgba(0,255,0,0.2); 
-            border-left: 2px solid #0f0; border-right: 2px solid #0f0;
-            opacity: 0; /* Ukryte domyślnie! */
-            transition: opacity 0.1s;
-        }
-        .moving-cursor {
-            position: absolute; top: 0; bottom: 0; width: 2px; background: #fff;
-            left: 0%; box-shadow: 0 0 15px white; z-index: 10;
-        }
+        /* ETAP 2: QUIZ MULTIMEDIALNY */
+        .quiz-container { width: 100%; }
+        .question-text { font-size: 1.1rem; font-weight: bold; margin-bottom: 20px; min-height: 3em; display: flex; align-items: center; justify-content: center; }
         
-        /* ETAP 3: Slider */
-        input[type=range] { width: 100%; accent-color: var(--primary); margin: 30px 0; }
-        .safe-dial { 
-            width: 120px; height: 120px; border: 6px solid #222; border-radius: 50%; 
-            margin: 0 auto; display: flex; align-items: center; justify-content: center; 
-            font-size: 2rem; color: #333; background: #000; position: relative;
+        .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+        .ans-btn {
+            background: #001111; border: 1px solid var(--primary); color: #fff;
+            padding: 15px 5px; font-family: inherit; font-size: 0.9rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; min-height: 60px;
+            transition: 0.2s;
         }
-        /* Kropki postępu w sejfie */
-        .tumblers { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
-        .dot { width: 15px; height: 15px; border-radius: 50%; background: #333; border: 1px solid #555; }
-        .dot.solved { background: #0f0; box-shadow: 0 0 10px #0f0; }
+        .ans-btn:active { background: var(--primary); color: #000; }
+        .ans-btn.wrong { background: var(--danger); border-color: var(--danger); }
+        .ans-btn.correct { background: #0f0; border-color: #0f0; color: #000; }
+
+        /* Poprawione media dla telefonów */
+        #mediaOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95); z-index: 1000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            padding: 10px; box-sizing: border-box;
+        }
+        #mediaContent { display: flex; justify-content: center; align-items: center; width: 100%; height: auto; margin-bottom: 15px; }
+        #mediaOverlay img, #mediaOverlay video {
+            max-width: 100%; max-height: 60vh; object-fit: contain;
+            border: 2px solid #0f0; box-shadow: 0 0 30px rgba(0, 255, 0, 0.4); border-radius: 8px;
+        }
+        .media-caption { margin-top: 10px; color: #0f0; font-weight: bold; font-size: 1.5rem; animation: blink 1s infinite; text-shadow: 0 0 10px #0f0; text-align: center;}
 
         /* UI */
         button.action-btn {
             background: #000; border: 1px solid var(--primary); color: var(--primary);
             padding: 15px; font-family: inherit; font-size: 1.2rem; font-weight: bold; 
-            cursor: pointer; width: 100%; letter-spacing: 2px;
+            cursor: pointer; width: 100%; letter-spacing: 2px; margin-top: 10px;
         }
-        button.action-btn:active { background: var(--primary); color: #000; }
+        .error-msg { color: var(--danger); min-height: 1.2em; font-weight: bold; text-shadow: 0 0 5px var(--danger); margin-top:10px; font-size: 0.9rem;}
         
-        .error-msg { color: var(--danger); min-height: 1.2em; font-weight: bold; text-shadow: 0 0 5px var(--danger); }
-        .glitch { animation: shake 0.5s; }
-        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } 100% { transform: translateX(0); } }
+        .glitch { animation: shake 0.3s; }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } 100% { transform: translateX(0); } }
+        @keyframes blink { 50% { opacity: 0; } }
     </style>
 </head>
 <body>
 
     <div id="intro" class="stage active">
-        <h1 style="border:none;">FIREWALL v9.0</h1>
+        <h1 style="border:none;">MIKOŁAJKI v2.0</h1>
         <div class="box">
-            <p style="color: var(--danger)">OSTRZEŻENIE: Wykryto zaawansowane szyfrowanie.</p>
-            <p>Poziom trudności: HARDCORE</p>
+            <p>Weryfikacja znajomości ekipy.</p>
+            <p style="color: #aaa; font-size: 0.8rem;">Autoryzacja: Wymagana</p>
         </div>
         <br>
-        <button class="action-btn" onclick="nextStage('intro', 'stage1')">INICJUJ ATAK</button>
+        <button class="action-btn" onclick="nextStage('intro', 'stage1')">START</button>
     </div>
 
     <div id="stage1" class="stage">
-        <h2>POZIOM 1: PRZEŁADOWANIE</h2>
-        <p>Ustaw sumę bitów zanim system zresetuje.</p>
+        <h2>POZIOM 1: MATEMATYKA</h2>
         <div class="timer-bar" id="binaryTimer"></div>
-        
         <div class="box">
-            <p>CEL: <span id="targetSum" style="font-size: 1.5rem; color: #fff; font-weight: bold;">--</span></p>
+            <p>CEL: <span id="targetSum" style="font-size: 2rem; color: #fff; font-weight: bold;">--</span></p>
             <div class="switches">
+                <div class="bit-btn" onclick="toggleBit(this, 128)">128</div>
+                <div class="bit-btn" onclick="toggleBit(this, 64)">64</div>
+                <div class="bit-btn" onclick="toggleBit(this, 32)">32</div>
                 <div class="bit-btn" onclick="toggleBit(this, 16)">16</div>
                 <div class="bit-btn" onclick="toggleBit(this, 8)">8</div>
                 <div class="bit-btn" onclick="toggleBit(this, 4)">4</div>
                 <div class="bit-btn" onclick="toggleBit(this, 2)">2</div>
                 <div class="bit-btn" onclick="toggleBit(this, 1)">1</div>
             </div>
-            <p style="margin: 0; color: #aaa;">AKTUALNIE: <span id="currentSum" style="color: var(--primary)">0</span></p>
+            <button class="action-btn" style="border-color:#ff00de; color:#ff00de;" onclick="verifyStage1()">ZATWIERDŹ</button>
+            <p id="msg1" class="error-msg"></p>
         </div>
     </div>
 
     <div id="stage2" class="stage">
-        <h2>POZIOM 2: WIDMO</h2>
-        <p>Cel jest zakłócony. Wyczuj moment.</p>
+        <h2 id="quizHeader">PYTANIE 1/7</h2>
         
-        <div class="box">
-            <div class="bar-container">
-                <div class="target-zone" id="targetZone"></div>
-                <div class="moving-cursor" id="cursor"></div>
-            </div>
-            <button class="action-btn" onmousedown="stopCursor()" ontouchstart="stopCursor()">ZATRZYMAJ</button>
+        <div id="mediaOverlay">
+            <div id="mediaContent"></div> 
+            <p class="media-caption">POPRAWNA ODPOWIEDŹ!</p>
+            <p style="font-size: 0.8rem; color: #aaa;">Za chwilę kolejne pytanie...</p>
         </div>
-        <p id="msg2" class="error-msg"></p>
+
+        <div class="box" id="quizBox">
+            <div class="question-text" id="qText">Treść pytania...</div>
+            <div class="answers-grid" id="ansGrid"></div>
+            <p id="msg2" class="error-msg"></p>
+        </div>
     </div>
 
     <div id="stage3" class="stage">
-        <h2>POZIOM 3: ZAPADKI</h2>
-        <p>Znajdź 3 punkty w odpowiedniej kolejności.</p>
-        
-        <div class="tumblers">
-            <div class="dot" id="dot0"></div>
-            <div class="dot" id="dot1"></div>
-            <div class="dot" id="dot2"></div>
-        </div>
-
+        <h2>POZIOM 3: FIREWALL</h2>
         <div class="box">
-            <div class="safe-dial" id="dialDisplay">0</div>
-            <input type="range" min="0" max="100" value="0" id="slider" oninput="checkSafe(this.value)">
-            <p style="font-size: 0.8rem; color: #777;">Delikatnie...</p>
+            <p style="color: #aaa; margin-bottom: 5px;">PYTANIE <span id="itQNum">1</span>/5</p>
+            <p id="itQuestion" style="font-size: 1.1rem; font-weight: bold; margin: 20px 0;">Treść pytania...</p>
+            
+            <div id="itAnswers" style="width: 100%; display: grid; gap: 10px;">
+                </div>
+            <p id="itMsg" class="error-msg"></p>
         </div>
-        <p id="safeMsg" class="error-msg"></p>
     </div>
 
     <div id="final" class="stage">
-        <h1 style="color: #0f0; border:none;">ACCESS GRANTED</h1>
+        <h1 style="color: #0f0; border:none;">DOSTĘP PRZYZNANY</h1>
         <div class="box" style="border-color: #0f0;">
-            <p>SYSTEM ZŁAMANY.</p>
-            <p>Oto Twój kod do kłódki:</p>
+            <p>KOD DO SKRZYNKI:</p>
             <div style="font-size: 3rem; font-weight: bold; color: #fff; text-shadow: 0 0 20px #0f0;">
-                <span id="d1">3</span> - <span id="d2">7</span> - <span id="d3">5</span>
+                6 - 3 - 7
             </div>
         </div>
-        <p>Wesołych Świąt!</p>
     </div>
 
     <script>
-        // --- KONFIGURACJA NAGRODY ---
-        const REWARD_CODE = [3, 7, 5]; // Kod, który się wyświetli na końcu
+        // ============================================
+        // === KONFIGURACJA DANYCH ===
+        // ============================================
+
+        // --- DANE DO ETAPU 2 (TWOJE ZDJĘCIA) ---
+        const QUIZ_DATA = [
+            {
+                q: "Ile osób było rok temu na wigilii?",
+                ans: ["8", "10", "12", "14"], correct: 2, 
+                media: "https://github.com/Sebastian2103/Zwykla_strona_testowa/blob/main/wigilia.jpg?raw=true", type: "img"
+            },
+            {
+                q: "Jaki numer miałeś na biegu na 5KM?",
+                ans: ["102", "241", "305", "99"], correct: 1, 
+                media: "https://github.com/Sebastian2103/Zwykla_strona_testowa/blob/main/bieg.jpg?raw=true", type: "img"
+            },
+            {
+                q: "Ile czapek mikołaja jest na zdjęciu z ostatnich mikołajek?",
+                ans: ["3", "4", "5", "6"], correct: 2, 
+                media: "https://github.com/Sebastian2103/Zwykla_strona_testowa/blob/main/miko%C5%82ajki.jpg?raw=true", type: "img"
+            },
+            {
+                q: "Za kogo przebrałeś się 2 lata temu na kortowiadzie?",
+                ans: ["Za Pirata", "Za Meksykanina", "Za Księdza", "Za Policjanta"], correct: 1, 
+                media: "https://github.com/Sebastian2103/Zwykla_strona_testowa/blob/main/meksykaniec.jpg?raw=true", type: "img"
+            },
+            {
+                q: "Kto zawiózł Pawła do szpitala na Kortowiadzie?",
+                ans: ["Marek", "Kuba", "Konrad", "Taksówkarz"], correct: 2, 
+                media: "https://raw.githubusercontent.com/Sebastian2103/Zwykla_strona_testowa/refs/heads/main/PAWEL.jpg", type: "img"
+            },
+            {
+                q: "Ile masz w łapie?",
+                ans: ["36", "37", "DUŻO", "Nie ma takiej liczby"], correct: 3, 
+                media: "https://github.com/Sebastian2103/Zwykla_strona_testowa/blob/main/Lapa.jpg?raw=true", type: "img"
+            },
+            {
+                q: "Kto rozwalił krzesło u ADY?",
+                ans: ["Kuba", "Paweł", "Ty", "Samo pękło"], correct: 0, 
+                media: "https://github.com/Sebastian2103/Zwykla_strona_testowa/blob/main/ADA.mp4?raw=true", type: "video" 
+            }
+        ];
+
+        // --- DANE DO ETAPU 3 (QUIZ INFORMATYCZNY - 5 PYTAŃ) ---
+        const IT_DATA = [
+            {
+                q: "Co oznacza skrót HTML?",
+                ans: ["Hyper Text Markup Language", "High Tech Multi Level", "Home Tool Made Local"],
+                correct: 0
+            },
+            {
+                q: "Który klawisz zwykle odświeża stronę?",
+                ans: ["F1", "F5", "F12"],
+                correct: 1
+            },
+            {
+                q: "Co to jest 'Bug' w kodzie?",
+                ans: ["Wirus", "Funkcja", "Błąd"],
+                correct: 2
+            },
+            {
+                q: "Co oznacza błąd 404?",
+                ans: ["Serwer płonie", "Nie znaleziono strony", "Brak internetu"],
+                correct: 1
+            },
+            {
+                q: "Pamięć RAM to pamięć...",
+                ans: ["Operacyjna", "Długotrwała", "Tylko do odczytu"],
+                correct: 0
+            }
+        ];
 
         // --- GLOBALNE ---
         function nextStage(current, next) {
@@ -159,188 +229,104 @@
             if(next === 'stage3') initStage3();
         }
 
-        // --- ETAP 1 LOGIKA (TIME ATTACK) ---
-        let stage1Timer;
-        let timeLeft = 100;
-        let targetSum = 0;
-        let currentBits = 0;
-
-        function initStage1() {
-            randomizeTarget();
-            stage1Timer = setInterval(() => {
-                timeLeft -= 1; // Szybkość paska
-                document.getElementById('binaryTimer').style.width = timeLeft + '%';
-                if(timeLeft <= 0) {
-                    // RESET
-                    flashRed('stage1');
-                    randomizeTarget();
-                }
-            }, 100); // Co 100ms
-        }
-
-        function randomizeTarget() {
-            timeLeft = 100;
-            currentBits = 0;
-            document.getElementById('currentSum').innerText = "0";
-            // Reset przycisków
-            document.querySelectorAll('.bit-btn').forEach(b => b.classList.remove('on'));
-            // Losuj liczbę od 5 do 31
-            targetSum = Math.floor(Math.random() * 26) + 5;
-            document.getElementById('targetSum').innerText = targetSum;
-        }
-
-        function toggleBit(el, val) {
-            if (el.classList.contains('on')) {
-                el.classList.remove('on');
-                currentBits -= val;
-            } else {
-                el.classList.add('on');
-                currentBits += val;
-            }
-            document.getElementById('currentSum').innerText = currentBits;
-            
-            if (currentBits === targetSum) {
-                clearInterval(stage1Timer);
-                // Sukces
-                setTimeout(() => nextStage('stage1', 'stage2'), 500);
-            } else if (currentBits > targetSum) {
-                // Za dużo - kara wizualna
-                document.getElementById('currentSum').style.color = 'red';
-            } else {
-                document.getElementById('currentSum').style.color = '#0ff';
-            }
-        }
-
         function flashRed(id) {
-            let el = document.getElementById(id);
-            el.classList.add('glitch');
-            el.style.backgroundColor = 'rgba(255,0,0,0.1)';
-            setTimeout(() => {
-                el.classList.remove('glitch');
-                el.style.backgroundColor = 'transparent';
-            }, 300);
+            let el = document.getElementById(id); el.classList.add('glitch'); el.style.backgroundColor = 'rgba(255,0,0,0.2)';
+            setTimeout(() => { el.classList.remove('glitch'); el.style.backgroundColor = 'transparent'; }, 300);
             if(navigator.vibrate) navigator.vibrate(200);
         }
 
-        // --- ETAP 2 LOGIKA (GHOST TARGET) ---
-        let cursorPos = 0;
-        let speed = 2.0; 
-        let direction = 1;
-        let s2Loop;
-        let s2Running = true;
-        let zoneStart = 0;
-        let zoneWidth = 12; // Wąska strefa
-
-        function initStage2() {
-            zoneStart = Math.floor(Math.random() * 60) + 20;
-            let zone = document.getElementById('targetZone');
-            zone.style.left = zoneStart + '%';
-            zone.style.width = zoneWidth + '%';
-
-            // Mruganie strefy (Ghost effect)
-            setInterval(() => {
-                zone.style.opacity = (Math.random() > 0.7) ? 0.8 : 0;
-            }, 200);
-
-            const cursor = document.getElementById('cursor');
-            s2Loop = setInterval(() => {
-                if(!s2Running) return;
-                cursorPos += (speed * direction);
-                if (cursorPos > 100 || cursorPos < 0) direction *= -1;
-                cursor.style.left = cursorPos + '%';
-            }, 16);
+        // --- ETAP 1 (BINARY) ---
+        let stage1Timer, timeLeft = 100, targetSum = 0, userCurrentSum = 0;
+        function initStage1() {
+            randomizeTarget();
+            stage1Timer = setInterval(() => {
+                timeLeft -= 0.5; document.getElementById('binaryTimer').style.width = timeLeft + '%';
+                if(timeLeft <= 0) { flashRed('stage1'); timeLeft = 100; randomizeTarget(); document.getElementById('msg1').innerText = "RESET..."; }
+            }, 100);
+        }
+        function randomizeTarget() {
+            userCurrentSum = 0; document.querySelectorAll('.bit-btn').forEach(b => b.classList.remove('on'));
+            targetSum = Math.floor(Math.random() * 205) + 50;
+            document.getElementById('targetSum').innerText = targetSum;
+        }
+        function toggleBit(el, val) {
+            if (el.classList.contains('on')) { el.classList.remove('on'); userCurrentSum -= val; } 
+            else { el.classList.add('on'); userCurrentSum += val; }
+        }
+        function verifyStage1() {
+            if (userCurrentSum === targetSum) {
+                clearInterval(stage1Timer); document.getElementById('msg1').style.color = "#0f0"; document.getElementById('msg1').innerText = "OK.";
+                setTimeout(() => nextStage('stage1', 'stage2'), 1000);
+            } else {
+                flashRed('stage1'); timeLeft -= 15; 
+                let diff = userCurrentSum - targetSum;
+                document.getElementById('msg1').innerText = `BŁĄD! (${diff>0?"ZA DUŻO":"ZA MAŁO"}). KARA -15s`;
+            }
         }
 
-        function stopCursor() {
-            if (!s2Running) return;
-            s2Running = false;
-            clearInterval(s2Loop);
+        // --- ETAP 2 (QUIZ ZDJĘCIOWY) ---
+        let qIndex = 0;
+        function initStage2() { qIndex = 0; renderQuestion(); }
+        function renderQuestion() {
+            let data = QUIZ_DATA[qIndex];
+            document.getElementById('quizHeader').innerText = `PYTANIE ${qIndex+1}/${QUIZ_DATA.length}`;
+            document.getElementById('qText').innerText = data.q;
+            document.getElementById('msg2').innerText = "";
+            let grid = document.getElementById('ansGrid'); grid.innerHTML = ""; 
+            data.ans.forEach((ansText, idx) => {
+                let btn = document.createElement('div'); btn.className = 'ans-btn'; btn.innerText = ansText;
+                btn.onclick = () => checkAnswer(idx, btn); grid.appendChild(btn);
+            });
+        }
+        function checkAnswer(selectedIndex, btnElement) {
+            let data = QUIZ_DATA[qIndex];
+            if (selectedIndex === data.correct) {
+                btnElement.classList.add('correct'); if(navigator.vibrate) navigator.vibrate(100); showMedia(data);
+            } else {
+                btnElement.classList.add('wrong'); document.getElementById('msg2').innerText = "BŁĘDNA ODPOWIEDŹ!"; flashRed('stage2');
+            }
+        }
+        function showMedia(data) {
+            let overlay = document.getElementById('mediaOverlay');
+            let content = document.getElementById('mediaContent');
+            if (data.type === 'video') { content.innerHTML = `<video autoplay loop muted playsinline><source src="${data.media}" type="video/mp4"></video>`; } 
+            else { content.innerHTML = `<img src="${data.media}">`; }
+            overlay.style.display = 'flex'; 
+            let timeLeft = 5;
+            let timerInterval = setInterval(() => {
+                timeLeft--;
+                if(timeLeft <= 0) { clearInterval(timerInterval); overlay.style.display = 'none'; nextQuestion(); }
+            }, 1000); 
+        }
+        function nextQuestion() {
+            qIndex++;
+            if (qIndex >= QUIZ_DATA.length) { nextStage('stage2', 'stage3'); } else { renderQuestion(); }
+        }
 
-            if (cursorPos >= zoneStart && cursorPos <= (zoneStart + zoneWidth)) {
-                document.getElementById('msg2').style.color = '#0f0';
-                document.getElementById('msg2').innerText = "LOCK BYPASSED";
+        // --- ETAP 3 (QUIZ IT - 5 PYTAŃ) ---
+        let itIndex = 0;
+        function initStage3() { itIndex = 0; loadItQuestion(); }
+        function loadItQuestion() {
+            let data = IT_DATA[itIndex];
+            document.getElementById('itQNum').innerText = itIndex + 1;
+            document.getElementById('itQuestion').innerText = data.q;
+            document.getElementById('itMsg').innerText = "";
+            let container = document.getElementById('itAnswers'); container.innerHTML = ""; 
+            data.ans.forEach((txt, idx) => {
+                let btn = document.createElement('button'); btn.className = 'action-btn'; 
+                btn.style.marginTop = "0"; btn.style.fontSize = "1rem"; btn.innerText = txt;
+                btn.onclick = () => checkItAnswer(idx); container.appendChild(btn);
+            });
+        }
+        function checkItAnswer(idx) {
+            let data = IT_DATA[itIndex];
+            if(idx === data.correct) {
+                if(navigator.vibrate) navigator.vibrate(50); itIndex++;
+                if(itIndex >= IT_DATA.length) { setTimeout(() => nextStage('stage3', 'final'), 500); } 
+                else { loadItQuestion(); }
+            } else {
+                flashRed('stage3'); document.getElementById('itMsg').innerText = "ODMOWA DOSTĘPU!";
                 if(navigator.vibrate) navigator.vibrate(200);
-                setTimeout(() => nextStage('stage2', 'stage3'), 1000);
-            } else {
-                document.getElementById('msg2').innerText = "BŁĄD PARALAKSY. RESET PRĘDKOŚCI...";
-                speed += 0.5; // Kara: Zwiększ prędkość po błędzie!
-                flashRed('stage2');
-                setTimeout(() => {
-                    s2Running = true;
-                    initStage2(); // Nowa pozycja
-                    document.getElementById('msg2').innerText = "";
-                }, 1000);
-            }
-        }
-
-        // --- ETAP 3 LOGIKA (3-TUMBLER SAFE) ---
-        // Generujemy 3 losowe punkty do znalezienia
-        let safeSequence = [
-            Math.floor(Math.random() * 30) + 10,  // Np. 25
-            Math.floor(Math.random() * 30) + 50,  // Np. 60
-            Math.floor(Math.random() * 20) + 80   // Np. 90
-        ];
-        let currentTumbler = 0;
-        const TOLERANCE = 4; // Trudność
-
-        function initStage3() {
-            // Nic specjalnego do inicjacji
-        }
-
-        function checkSafe(val) {
-            let intVal = parseInt(val);
-            let dial = document.getElementById('dialDisplay');
-            dial.innerText = intVal;
-            
-            let target = safeSequence[currentTumbler];
-            let diff = Math.abs(intVal - target);
-
-            // Mechanika: Im bliżej, tym bardziej wibruje
-            if (diff === 0) {
-                // IDEALNIE
-                dial.style.color = '#0f0';
-                dial.style.borderColor = '#0f0';
-                unlockTumbler();
-            } 
-            else if (diff < TOLERANCE) {
-                // BLISKO
-                dial.style.color = '#fff';
-                dial.style.borderColor = 'orange';
-                if(navigator.vibrate) navigator.vibrate(20); // Krótkie bzzz
-            } 
-            else {
-                // DALEKO
-                dial.style.color = '#333';
-                dial.style.borderColor = '#333';
-            }
-        }
-
-        function unlockTumbler() {
-            // Zablokuj input na chwilę żeby nie przeskoczył
-            let slider = document.getElementById('slider');
-            slider.disabled = true;
-            
-            if(navigator.vibrate) navigator.vibrate([100, 50, 100]); // Triumf
-            
-            // Zapal diodę
-            document.getElementById('dot'+currentTumbler).classList.add('solved');
-            currentTumbler++;
-
-            document.getElementById('safeMsg').innerText = "ZAPADKA " + currentTumbler + "/3 ZWOLNIONA";
-
-            if(currentTumbler >= 3) {
-                // KONIEC GRY
-                setTimeout(() => nextStage('stage3', 'final'), 1500);
-            } else {
-                // Następna zapadka
-                setTimeout(() => {
-                    slider.disabled = false;
-                    document.getElementById('safeMsg').innerText = "";
-                    // Reset slidera na środek żeby musiał szukać
-                    slider.value = 50; 
-                    document.getElementById('dialDisplay').innerText = "50";
-                    document.getElementById('dialDisplay').style.borderColor = '#333';
-                }, 1000);
             }
         }
     </script>
